@@ -181,6 +181,10 @@ pub struct SandboxConfig {
 
     /// The exec command to run
     pub exec: Option<String>,
+
+    /// Resource limits for the sandbox process
+    #[serde(default, deserialize_with = "deserialize_null_as_default")]
+    pub rlimits: Vec<String>,
     // SECURITY: Needs networking namespacing to be implemented
     // /// The network scope for the sandbox
     // pub scope: Option<String>,

@@ -7,6 +7,7 @@ use typed_path::Utf8UnixPathBuf;
 use crate::{
     MicrosandboxResult,
     config::{EnvPair, PathPair, PortPair, ReferenceOrPath},
+    vm::LinuxRlimit,
 };
 
 use super::{Build, Meta, Microsandbox, Module, NetworkScope, Sandbox};
@@ -62,6 +63,7 @@ pub struct SandboxBuilder<I> {
     volumes: Vec<PathPair>,
     ports: Vec<PortPair>,
     envs: Vec<EnvPair>,
+    rlimits: Vec<LinuxRlimit>,
     env_file: Option<Utf8UnixPathBuf>,
     depends_on: Vec<String>,
     workdir: Option<Utf8UnixPathBuf>,
@@ -144,6 +146,7 @@ impl<I> SandboxBuilder<I> {
             volumes: self.volumes,
             ports: self.ports,
             envs: self.envs,
+            rlimits: self.rlimits,
             env_file: self.env_file,
             depends_on: self.depends_on,
             workdir: self.workdir,
@@ -183,6 +186,12 @@ impl<I> SandboxBuilder<I> {
     /// Sets the environment variables for the sandbox
     pub fn envs(mut self, envs: impl IntoIterator<Item = EnvPair>) -> SandboxBuilder<I> {
         self.envs = envs.into_iter().collect();
+        self
+    }
+
+    /// Sets the resource limits for the sandbox
+    pub fn rlimits(mut self, rlimits: impl IntoIterator<Item = LinuxRlimit>) -> SandboxBuilder<I> {
+        self.rlimits = rlimits.into_iter().collect();
         self
     }
 
@@ -262,6 +271,7 @@ impl SandboxBuilder<ReferenceOrPath> {
             volumes: self.volumes,
             ports: self.ports,
             envs: self.envs,
+            rlimits: self.rlimits,
             depends_on: self.depends_on,
             workdir: self.workdir,
             shell: self.shell,
@@ -289,6 +299,7 @@ impl Default for SandboxBuilder<()> {
             volumes: Vec::new(),
             ports: Vec::new(),
             envs: Vec::new(),
+            rlimits: Vec::new(),
             env_file: None,
             depends_on: Vec::new(),
             workdir: None,

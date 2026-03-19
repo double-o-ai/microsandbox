@@ -15,6 +15,7 @@ use typed_path::Utf8UnixPathBuf;
 use crate::{
     MicrosandboxError, MicrosandboxResult,
     config::{EnvPair, PathPair, PortPair, ReferenceOrPath},
+    vm::LinuxRlimit,
 };
 
 use super::{MicrosandboxBuilder, SandboxBuilder};
@@ -257,6 +258,10 @@ pub struct Sandbox {
     /// The environment variables to use.
     #[serde(skip_serializing_if = "Vec::is_empty", default)]
     pub(crate) envs: Vec<EnvPair>,
+
+    /// The resource limits to use.
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    pub(crate) rlimits: Vec<LinuxRlimit>,
 
     /// The sandboxes to depend on.
     #[serde(skip_serializing_if = "Vec::is_empty", default)]
